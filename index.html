@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BHC — التوريدات والتحصيلات</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BHC">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#0f766e">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+       font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#f4f7f6;color:#1f2933}
+  .box{width:100%;max-width:380px;margin:24px;padding:28px 22px;background:#fff;border-radius:18px;
+       box-shadow:0 6px 24px rgba(0,0,0,.08);text-align:center}
+  .logo{width:96px;height:96px;border-radius:22px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+  h1{font-size:20px;margin:16px 0 4px}
+  p{margin:6px 0;line-height:1.7;color:#52606d;font-size:15px}
+  .btn{display:block;width:100%;margin-top:14px;padding:14px;border:0;border-radius:12px;font-size:17px;
+       font-weight:600;cursor:pointer;text-decoration:none;font-family:inherit}
+  .main{background:#0f766e;color:#fff}
+  .second{background:#e6f2f0;color:#0f766e}
+  .hint{margin-top:16px;padding:14px;border-radius:12px;background:#fff8e6;color:#5c4400;text-align:right;font-size:15px;line-height:1.9}
+  .hint b{color:#3d2e00}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="box">
+  <img class="logo" src="icon-192.png" alt="BHC">
+  <h1>BHC — التوريدات والتحصيلات</h1>
+  <p id="opening" hidden>بيفتح البرنامج…</p>
+
+  <div id="setup">
+    <p>ضيف البرنامج على شاشة موبايلك بلوجو الشركة، ويفتح بضغطة.</p>
+    <button id="install" class="btn main" hidden>تثبيت التطبيق</button>
+    <div id="ios" class="hint" hidden>
+      على الآيفون: افتح الصفحة دي من <b>Safari</b>، اضغط زرار <b>المشاركة</b> (المربع اللي فيه سهم لفوق)،
+      وبعدين <b>إضافة إلى الشاشة الرئيسية</b>، وبعدين <b>إضافة</b>.
+    </div>
+    <div id="android" class="hint" hidden>
+      لو زرار التثبيت مظهرش: اضغط على <b>⋮</b> فوق في كروم، وبعدين <b>تثبيت التطبيق</b> أو <b>إضافة إلى الشاشة الرئيسية</b>.
+    </div>
+    <p id="done" hidden>اتضاف خلاص. افتحه من أيقونة BHC على الشاشة.</p>
+    <a id="open" class="btn second" href="#">افتح البرنامج دلوقتي</a>
+  </div>
+</div>
+<script>
+  var APP_URL = 'https://script.google.com/macros/s/AKfycbwnvdgfQnQR6cKLc9wjn7-NchfQ08uqLalLgo7NLP4Gs_x_EKPiFsuCL9_t-Np7ECVw/exec';
+  document.getElementById('open').href = APP_URL;
+
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (standalone) {
+    // اتفتح من أيقونة الشاشة: يروح للبرنامج على طول
+    document.getElementById('setup').hidden = true;
+    document.getElementById('opening').hidden = false;
+    window.location.replace(APP_URL);
+  } else {
+    var ua = navigator.userAgent || '';
+    var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (isIOS) document.getElementById('ios').hidden = false;
+    else if (/Android/.test(ua)) document.getElementById('android').hidden = false;
+
+    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function () {}); }
+
+    var deferred = null, btn = document.getElementById('install');
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault(); deferred = e; btn.hidden = false;
+      document.getElementById('android').hidden = true;
+    });
+    btn.addEventListener('click', function () {
+      if (!deferred) return;
+      deferred.prompt();
+      deferred.userChoice.finally(function () { deferred = null; btn.hidden = true; });
+    });
+    window.addEventListener('appinstalled', function () {
+      btn.hidden = true; document.getElementById('android').hidden = true;
+      document.getElementById('done').hidden = false;
+    });
+  }
+</script>
+</body>
+</html>
