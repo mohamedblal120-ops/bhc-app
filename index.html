@@ -32,7 +32,7 @@
   /* v93: البرنامج بيتفتح جوه الصفحة من الأيقونة (من غير شريط العنوان) */
   html.app,html.app body{height:100%;overflow:hidden;background:#eef4f6}
   /* البرنامج يبدأ تحت شريط الساعة والبطارية (زي بلوج)، عشان مايبقاش فيه خط أبيض باهت فوق */
-  #frame{position:fixed;top:env(safe-area-inset-top);left:env(safe-area-inset-left);width:calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right));height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom));border:0;display:block;background:#eef4f6}
+  #frame{position:fixed;top:0;left:env(safe-area-inset-left);width:calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right));height:calc(100% - env(safe-area-inset-bottom));border:0;display:block;background:#eef4f6}
   .splash{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
           background:linear-gradient(160deg,#0f5368,#1b7b8f 60%,#2a9d8f);color:#fff;font-family:'Cairo',system-ui,sans-serif;transition:opacity .35s}
   .splash.gone{opacity:0;pointer-events:none}
@@ -79,18 +79,18 @@
       '<div class="slow" id="slow" hidden>البرنامج متأخر شوية<br><a href="' + APP_URL + '">افتح</a></div></div>' +
       '<iframe id="frame" title="BHC — التوريدات والتحصيلات" src="' + APP_URL + '" allow="clipboard-read; clipboard-write"></iframe>';
     var sp = document.getElementById('sp');
-    var paintTop = function (d) {
-      var ok = function (c) { return typeof c === 'string' && /^rgba?\([\d.,\s]+\)$/.test(c); };
-      var w = Math.round(+d.side || 0); if (!ok(d.main)) return;
-      var bg = w > 0 && w < 4000 && ok(d.nc) ? 'linear-gradient(to left,' + d.nc + ' 0 ' + w + 'px,' + d.main + ' ' + w + 'px)' : d.main;
-      document.documentElement.style.background = bg; document.body.style.background = bg;
-    };
+    // v109: البرنامج بيبدأ من فوق خالص وبيكمّل بألوانه تحت الساعة والبطارية، فبنبعتله ارتفاع المساحة دي
+    var appWin = null, probe = document.createElement('div');
+    probe.style.cssText = 'position:fixed;top:0;left:0;width:0;padding-top:env(safe-area-inset-top);visibility:hidden';
+    document.body.appendChild(probe);
+    var sendInset = function () { try { if (appWin) appWin.postMessage({ bhc: 'inset', top: parseFloat(getComputedStyle(probe).paddingTop) || 0 }, '*'); } catch (x) {} };
+    window.addEventListener('resize', function () { setTimeout(sendInset, 100); });
     var ready = function () { sp.className = 'splash gone'; setTimeout(function () { sp.hidden = true; }, 400); };
     window.addEventListener('message', function (e) {
       if (!/^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.googleusercontent\.com$/.test(e.origin) || !e.data) return;
       if (e.data.bhc === 'ready') ready();
       if (e.data.bhc === 'reload') location.reload(); // v96: زرار ⟳ في البرنامج = ريفريش كله
-      if (e.data.bhc === 'top') paintTop(e.data); // v108: الشريط اللي فوق بلون البرنامج تحته
+      appWin = e.source; sendInset(); // v109: البرنامج بيكمّل تحت الساعة، وبنقوله مساحتها كام
     });
     setTimeout(function () { if (!sp.hidden) document.getElementById('slow').hidden = false; }, 12000);
   } else {
