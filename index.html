@@ -79,11 +79,18 @@
       '<div class="slow" id="slow" hidden>البرنامج متأخر شوية<br><a href="' + APP_URL + '">افتح</a></div></div>' +
       '<iframe id="frame" title="BHC — التوريدات والتحصيلات" src="' + APP_URL + '" allow="clipboard-read; clipboard-write"></iframe>';
     var sp = document.getElementById('sp');
+    var paintTop = function (d) {
+      var ok = function (c) { return typeof c === 'string' && /^rgba?\([\d.,\s]+\)$/.test(c); };
+      var w = Math.round(+d.side || 0); if (!ok(d.main)) return;
+      var bg = w > 0 && w < 4000 && ok(d.nc) ? 'linear-gradient(to left,' + d.nc + ' 0 ' + w + 'px,' + d.main + ' ' + w + 'px)' : d.main;
+      document.documentElement.style.background = bg; document.body.style.background = bg;
+    };
     var ready = function () { sp.className = 'splash gone'; setTimeout(function () { sp.hidden = true; }, 400); };
     window.addEventListener('message', function (e) {
       if (!/^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.googleusercontent\.com$/.test(e.origin) || !e.data) return;
       if (e.data.bhc === 'ready') ready();
       if (e.data.bhc === 'reload') location.reload(); // v96: زرار ⟳ في البرنامج = ريفريش كله
+      if (e.data.bhc === 'top') paintTop(e.data); // v108: الشريط اللي فوق بلون البرنامج تحته
     });
     setTimeout(function () { if (!sp.hidden) document.getElementById('slow').hidden = false; }, 12000);
   } else {
